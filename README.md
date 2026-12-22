@@ -23,7 +23,7 @@ These are core options, with Vita3K+'s defaults:
 - **Cheats** (CPU, on): Vita3K+'s cheat codes, from `system/vita3k-plus/cheats/<title ID>.psv` (or `.txt`).
 - **Force Full Precision**, **Disable Rasterization Order Access**, **Disable Programmable Blending** (GPU, off) and **Clamp Surface Sync to Render Target** (GPU, on): Vita3K+'s renderer workarounds.
 - **High Accuracy Rendering** is on by default, as in Vita3K+.
-- **Memory Mapping**: Page Table on Android and External Host on Windows by default, as in Vita3K+. Native Buffer (Android), which Vita3K+ recommends with Turnip for Killzone's shadows, is offered when the core made RetroArch's Vulkan device with Android's hardware buffer extensions. With Qualcomm's own driver, Page Table and Native Buffer run as Double Buffer.
+- **Memory Mapping**: Double Buffer by default, as in the Vita3K libretro core; Vita3K+'s own defaults are Page Table on Android and External Host on Windows. Native Buffer (Android), which Vita3K+ recommends with Turnip for Killzone's shadows, is offered when the core made RetroArch's Vulkan device with Android's hardware buffer extensions. With Qualcomm's own driver, Page Table and Native Buffer run as Double Buffer.
 
 Vita3K+'s per-game fixes (FIFA's and Silent Hill's file loading delay, the fixes keyed to a title) apply by themselves, as in Vita3K+.
 

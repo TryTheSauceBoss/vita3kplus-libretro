@@ -23,13 +23,10 @@
 
 #include <stdlib.h>
 
-#if defined(__ANDROID__)
-#define LIBRETRO_DEFAULT_MEMORY_MAPPING "page-table"
-#elif defined(_WIN32)
-#define LIBRETRO_DEFAULT_MEMORY_MAPPING "external-host"
-#else
+// Double Buffer on every platform, as the Vita3K libretro core ships it: the one
+// mapping tested in RetroArch. Vita3K+'s own defaults (Page Table on Android,
+// External Host on Windows) are offered in the option, not the default.
 #define LIBRETRO_DEFAULT_MEMORY_MAPPING "double-buffer"
-#endif
 #include <string.h>
 
 #include "libretro.h"
@@ -270,8 +267,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
 #endif
             { NULL, NULL },
         },
-        // Vita3K+'s defaults, which it recommends for the best compatibility:
-        // Page Table on Android, External Host on Windows
+        // Double Buffer, the Vita3K libretro core's default (see LIBRETRO_DEFAULT_MEMORY_MAPPING)
         LIBRETRO_DEFAULT_MEMORY_MAPPING
     },
     {
