@@ -4,6 +4,8 @@ What changed in the libretro core of this fork, newest first. Changes that come 
 
 ## December 2026
 
+- Without the system firmware, a game no longer starts into a crash: the load stops, and RetroArch shows where `firmware.pup` goes (`system/vita3k-plus`). Before, the core went on with a warning only in the log, and the game closed right after it started without a word.
+- The preinstalled package (`preinst.pup`) installs its files from the right places: Vita3K+ is on upstream Vita3K's code from before its exFAT fix, which read the files of `pd0` from the wrong offsets. Upstream's fix is in.
 - Memory Mapping is Double Buffer by default again, on every platform, as in the Vita3K libretro core, the one mapping tested in RetroArch, in place of Vita3K+'s Page Table on Android (games closed right after they started on Turnip; the cause is not known yet). A Memory Mapping already saved in RetroArch's core options stays as it was.
 - Native Buffer memory mapping on Android, which Vita3K+ recommends with Turnip (Killzone's shadows): the core asks for Android's hardware buffer extensions on the Vulkan device it makes for RetroArch. Offered only on such a device and with a host-cached memory type; with Qualcomm's own driver it runs as Double Buffer, as Page Table does. Page Table, too, is now offered only with a host-cached memory type, as in Vita3K+.
 - FPS hack: a pad read made for 30 fps gets its second sample of the frame again, halfway between two frames of RetroArch, as Vita3K+ wakes it halfway through each vblank.

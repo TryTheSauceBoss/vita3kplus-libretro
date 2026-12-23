@@ -2258,6 +2258,8 @@ static struct {
     std::atomic<bool> cancel{ false };
     // a firmware package loaded as content: installed, no game to start
     bool firmware_content = false;
+    // no system firmware installed or to install: the load stops with a message
+    bool firmware_missing = false;
     // a reset: the content closed first, on the thread too, so that what that
     // removes (Remove Content, Run Mode changes) shows in the progress
     bool close_first = false;
@@ -2727,6 +2729,7 @@ static void start_load_job(bool close_first) {
     s_job.cancel = false;
     s_job.firmware_content = extension == ".pup";
     s_job.close_first = close_first;
+    s_job.firmware_missing = false;
     s_job.result = {};
     s_job.what.clear();
     s_job.progress_changed = false;
@@ -2793,12 +2796,19 @@ static void start_load_job(bool close_first) {
                 // the firmware checked without a step of its own, a file check
                 // (sco8487); a part installed shows "Preparing the firmware"
                 lr_load_progress(lr_text("msg_preparing_title"));
+                // Without the system firmware no game starts (the game's modules
+                // and the libraries it links are in it): the load stops, with a
+                // message that says where it goes, rather than starting the game
+                // into a crash. Another part missing (the fonts) is only logged.
                 if (!check_firmware_installed(storage_path, system_dir)) {
-                    lr_log(RETRO_LOG_WARN, "Firmware not found — expect errors\n");
+                    lr_log(RETRO_LOG_ERROR, "No system firmware: the content is not started\n");
                     lr_trace("retro_load_game.firmware", "firmware not found at %s", system_dir.generic_string().c_str());
+                    s_job.firmware_missing = true;
+                    s_job.result.success = false;
+                } else {
+                    lr_load_progress(lr_text("msg_preparing_title"));
+                    s_job.result = open_content();
                 }
-                lr_load_progress(lr_text("msg_preparing_title"));
-                s_job.result = open_content();
             }
         } catch (const std::exception &e) {
             lr_log(RETRO_LOG_ERROR, "Preparing the content failed: %s\n", e.what());
@@ -2855,6 +2865,26 @@ static bool finish_load() {
     const fs::path game_path = fs_utils::utf8_to_path(libretro.game_path);
     if (s_job.firmware_content)
         return false;
+    if (s_job.firmware_missing) {
+        // from retro_run, where the frontend shows it: sent from the preparation's
+        // thread, the load progress that came after it took its place
+        const char *text = lr_text("msg_no_firmware");
+        unsigned version = 0;
+        if (libretro.environ_cb(RETRO_ENVIRONMENT_GET_MESSAGE_INTERFACE_VERSION, &version) && version >= 1) {
+            retro_message_ext msg{};
+            msg.msg = text;
+            msg.duration = 10000;
+            msg.priority = 4;
+            msg.level = RETRO_LOG_ERROR;
+            msg.target = RETRO_MESSAGE_TARGET_ALL;
+            msg.type = RETRO_MESSAGE_TYPE_NOTIFICATION;
+            msg.progress = -1;
+            libretro.environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE_EXT, &msg);
+        } else {
+            lr_message(text, 600);
+        }
+        return false;
+    }
     const GameInstallResult install_result = s_job.result;
 
     if (!install_result.success) {
@@ -2991,7 +3021,7 @@ static void run_load_job() {
     s_job.active = false;
     serve_job_environ();
     if (!finish_load()) {
-        lr_log(RETRO_LOG_INFO, "The content is closed again: %s\n", s_job.firmware_content ? "a firmware package has no game to start" : "it could not be prepared");
+        lr_log(RETRO_LOG_INFO, "The content is closed again: %s\n", s_job.firmware_content ? "a firmware package has no game to start" : s_job.firmware_missing ? "no system firmware" : "it could not be prepared");
         libretro.environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, nullptr);
     }
 }

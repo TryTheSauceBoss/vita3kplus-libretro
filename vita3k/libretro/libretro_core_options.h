@@ -111,6 +111,7 @@ struct retro_core_option_v2_category option_cats_us[] = {
     { "msg_missing_system_firmware", "system firmware", NULL },
     { "msg_missing_preinst", "preinstalled package", NULL },
     { "msg_missing_fonts", "fonts", NULL },
+    { "msg_no_firmware", "No PS Vita firmware: put firmware.pup (PSP2UPDAT.PUP from PlayStation's website) in RetroArch's system/vita3k-plus folder, then load the game again.", NULL },
     { "msg_firmware_missing", "Firmware missing: {}. Put the .pup files in system/vita3k-plus; they are installed at the next start.", NULL },
     { "msg_firmware_regular_dir", "Firmware: load the .pup from a regular directory", NULL },
     { "msg_firmware_installed_all", "Firmware installed: all three parts are there. Load a game.", NULL },
